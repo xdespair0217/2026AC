@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STELLANTIS 零件部｜輪胎活動報價計算機</title>
+  <title>STELLANTIS 零件部｜輪胎活動報價與毛利計算機</title>
   <style>
     :root {
       --navy-dark: #0b1e3f;
@@ -49,7 +49,7 @@
     }
 
     .hero-inner {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
     }
 
@@ -97,7 +97,7 @@
 
     .container {
       width: 100%;
-      max-width: 860px;
+      max-width: 880px;
       margin: -14px auto 0;
       padding: 0 16px;
     }
@@ -214,6 +214,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
@@ -224,6 +226,16 @@
       background: #e0e7ff;
       padding: 3px 10px;
       border-radius: 6px;
+    }
+
+    .internal-calc-hint {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
     }
 
     .btn-remove {
@@ -243,11 +255,11 @@
 
     .tire-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1.25fr 1.2fr 0.75fr;
-      gap: 12px;
+      grid-template-columns: 1.25fr 1.15fr 1.15fr 1.15fr 0.7fr;
+      gap: 10px;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 760px) {
       .tire-grid {
         grid-template-columns: 1fr 1fr;
       }
@@ -268,7 +280,7 @@
       color: var(--text-sub);
       padding: 7px 6px;
       border-radius: 6px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;
@@ -358,7 +370,79 @@
       color: var(--text-muted);
     }
 
-    /* 報價單結果區（給接待／對外呈現，不含進貨來源與拆裝明細） */
+    /* 廠內毛利看板（僅內部可見） */
+    .profit-panel {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #0b1e3f 0%, #163261 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 16px 18px;
+      border: 1px solid #1e3a8a;
+    }
+
+    .profit-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .profit-panel-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fcd34d;
+    }
+
+    .profit-panel-sub {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+
+    .profit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .profit-stat {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .profit-stat-label {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .profit-stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .profit-stat-val.highlight {
+      color: #34d399;
+    }
+
+    .profit-stat-val.gold {
+      color: #fbbf24;
+    }
+
+    .profit-stat-note {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    /* 報價單結果區（給 SA／車主呈現，不含來源、成本、毛利與拆裝明細） */
     .quote-sheet {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -561,25 +645,25 @@
     <div class="hero-inner">
       <div class="brand-eyebrow">
         <span class="brand-pill">STELLANTIS 寶嘉聯合</span>
-        <span class="campaign-pill">零件部｜接待快速報價專用</span>
+        <span class="campaign-pill">零件部｜接待快速報價與毛利試算</span>
       </div>
       <h1>輪胎活動報價計算機</h1>
-      <p class="hero-subtitle">內部自動換算折扣與拆裝工資，產出乾淨的單條完工報價明細</p>
+      <p class="hero-subtitle">內部自動試算公司折扣、外廠成本加成與毛利，產出乾淨無拆裝明細的接待報價單</p>
     </div>
   </div>
 
   <div class="container">
     <div class="rules-bar">
-      <strong>內部計價規則（僅供零件部試算）：</strong>
-      ① <strong>公司貨</strong>：總數滿 4 條打 <strong>8 折</strong>、未滿 4 條打 <strong>85 折</strong>，每條自動加計 <strong>$600 拆裝費</strong>。
-      ② <strong>外面廠商</strong>：依廠商報價每條自動加計 <strong>$600 拆裝費</strong>。
+      <strong>內部計價與毛利規則（僅零件部可見）：</strong>
+      ① <strong>公司貨</strong>：公司定價 × 折扣（滿 4 條 <strong>8 折</strong>、未滿 4 條 <strong>85 折</strong>）＋ <strong>$600 拆裝費</strong>。
+      ② <strong>外面廠商</strong>：外廠進貨價 × <strong>1.25（加 25%）</strong> ＋ <strong>$600 拆裝費</strong>（零件毛利為進價的 25%，即售價毛利率 20%）。
       ③ <strong>四輪定位</strong>：滿 4 條 <strong>免費贈送（$0）</strong>；未滿 4 條若有定位則加收 <strong>$1,500</strong>。
     </div>
 
     <div class="card input-card">
       <div class="section-header-row">
         <h3 class="section-title">車輛與輪胎規格輸入</h3>
-        <span class="internal-note">※ 進貨來源與拆裝工資已自動併入完工單價，不會拆列於報價單</span>
+        <span class="internal-note">※ 進貨成本、毛利與 $600 拆裝費僅在內部顯示，不會印出或複製給 SA</span>
       </div>
 
       <div class="meta-grid">
@@ -603,6 +687,31 @@
           <span>需要四輪定位</span>
           <span id="alignmentBadge" class="alignment-status status-free">滿4條贈送 $0</span>
         </label>
+      </div>
+
+      <!-- 廠內毛利即時試算面板 -->
+      <div class="profit-panel">
+        <div class="profit-panel-header">
+          <span class="profit-panel-title">廠內毛利與營收試算（僅零件部可見）</span>
+          <span class="profit-panel-sub">已排除於下方報價單與一鍵複製內容之外</span>
+        </div>
+        <div class="profit-grid">
+          <div class="profit-stat">
+            <div class="profit-stat-label">輪胎零件淨毛利</div>
+            <div class="profit-stat-val highlight" id="partProfitDisplay">$0</div>
+            <div class="profit-stat-note" id="partMarginRateDisplay">外廠加25%＝毛利率 20%</div>
+          </div>
+          <div class="profit-stat">
+            <div class="profit-stat-label">拆裝工資總額（$600/條）</div>
+            <div class="profit-stat-val gold" id="mountingTotalDisplay">$0</div>
+            <div class="profit-stat-note" id="mountingQtyNote">共 0 條拆裝</div>
+          </div>
+          <div class="profit-stat">
+            <div class="profit-stat-label">零件毛利 ＋ 拆裝工資</div>
+            <div class="profit-stat-val" id="combinedGainDisplay">$0</div>
+            <div class="profit-stat-note">未計入四輪定位費用</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -650,6 +759,7 @@
   <script>
     const MOUNTING_FEE = 600;
     const ALIGNMENT_FEE = 1500;
+    const EXTERNAL_MARKUP = 1.25; // 外面廠商進貨成本加 25%（× 1.25）
     let rowIdCounter = 0;
 
     function formatMoney(num) {
@@ -668,12 +778,15 @@
 
       div.innerHTML = `
         <div class="tire-item-header">
-          <span class="tire-item-title">輪胎項目 #${id}</span>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="tire-item-title">輪胎項目 #${id}</span>
+            <span class="internal-calc-hint" id="hint-${id}">請輸入價格</span>
+          </div>
           ${id > 1 ? `<button type="button" class="btn-remove" onclick="removeTireRow(${id})">移除</button>` : ""}
         </div>
         <div class="tire-grid">
           <div class="field">
-            <label>叫貨來源（僅內部計算）</label>
+            <label>供貨來源（僅內部計算）</label>
             <div class="source-toggle">
               <button type="button" class="source-btn active" data-val="company" onclick="setSource(${id}, 'company', this)">公司貨</button>
               <button type="button" class="source-btn" data-val="external" onclick="setSource(${id}, 'external', this)">外面廠商</button>
@@ -684,8 +797,12 @@
             <input type="text" class="inp-spec" placeholder="如 225/55 R18" oninput="calculate()" />
           </div>
           <div class="field">
-            <label class="lbl-price">公司牌價（單條）</label>
-            <input type="number" class="inp-price" min="0" step="1" placeholder="輸入單條價格" oninput="calculate()" />
+            <label class="lbl-price">公司定價（單條）</label>
+            <input type="number" class="inp-price" min="0" step="1" placeholder="輸入公司定價" oninput="calculate()" />
+          </div>
+          <div class="field cost-field-wrap">
+            <label class="lbl-cost">公司進價（算毛利用/選填）</label>
+            <input type="number" class="inp-cost" min="0" step="1" placeholder="選填進貨成本" oninput="calculate()" />
           </div>
           <div class="field">
             <label>更換條數</label>
@@ -715,9 +832,58 @@
       btn.classList.add("active");
 
       const priceLabel = row.querySelector(".lbl-price");
-      priceLabel.textContent = source === "company" ? "公司牌價（單條）" : "外面報價（單條）";
+      const priceInput = row.querySelector(".inp-price");
+      const costWrap = row.querySelector(".cost-field-wrap");
+
+      if (source === "company") {
+        priceLabel.textContent = "公司定價（單條）";
+        priceInput.placeholder = "輸入公司定價";
+        costWrap.style.opacity = "1";
+        costWrap.querySelector("input").disabled = false;
+        costWrap.querySelector(".lbl-cost").textContent = "公司進價（算毛利用/選填）";
+      } else {
+        priceLabel.textContent = "外廠進貨價（單條）";
+        priceInput.placeholder = "輸入外廠給我們的價錢";
+        costWrap.style.opacity = "0.45";
+        costWrap.querySelector("input").disabled = true;
+        costWrap.querySelector("input").value = "";
+        costWrap.querySelector(".lbl-cost").textContent = "自動加 25% 計算毛利";
+      }
 
       calculate();
+    }
+
+    function getRowCalc(row, discountRate) {
+      const source = row.dataset.source;
+      const rawPrice = parseFloat(row.querySelector(".inp-price").value) || 0;
+      const optionalCost = parseFloat(row.querySelector(".inp-cost").value) || 0;
+
+      if (rawPrice <= 0) {
+        return { tireNet: 0, finalUnit: 0, unitPartProfit: 0, hasKnownCost: false };
+      }
+
+      if (source === "distributor" || source === "company") {
+        // 公司貨：公司定價 × 折扣（滿4條8折、未滿4條85折）+ $600 拆裝費
+        const tireNet = Math.round(rawPrice * discountRate);
+        const hasKnownCost = optionalCost > 0;
+        const unitPartProfit = hasKnownCost ? (tireNet - optionalCost) : 0;
+        return {
+          tireNet,
+          finalUnit: tireNet + MOUNTING_FEE,
+          unitPartProfit,
+          hasKnownCost
+        };
+      } else {
+        // 外面廠商：外廠進貨價 × 1.25（加25%）+ $600 拆裝費
+        const tireNet = Math.round(rawPrice * EXTERNAL_MARKUP);
+        const unitPartProfit = tireNet - rawPrice;
+        return {
+          tireNet,
+          finalUnit: tireNet + MOUNTING_FEE,
+          unitPartProfit,
+          hasKnownCost: true
+        };
+      }
     }
 
     function calculate() {
@@ -731,6 +897,7 @@
 
       const isFourOrMore = totalQty >= 4;
       const companyDiscount = isFourOrMore ? 0.8 : 0.85;
+      const discountLabel = isFourOrMore ? "8折" : "85折";
 
       const needAlignment = document.getElementById("needAlignment").checked;
       const badge = document.getElementById("alignmentBadge");
@@ -752,34 +919,55 @@
 
       const tbody = document.getElementById("quoteBody");
       tbody.innerHTML = "";
-      let tireSubtotal = 0;
 
-      // 1. 渲染輪胎項目（直接顯示折後＋拆裝的單條完工價）
+      let tireSubtotal = 0;
+      let totalPartProfit = 0;
+      let knownProfitTireRevenue = 0;
+      let activeTireQty = 0;
+      let hasUnfilledCompanyCost = false;
+
       rows.forEach((row, index) => {
         const source = row.dataset.source;
         const spec = row.querySelector(".inp-spec").value.trim() || `輪胎規格 ${index + 1}`;
         const rawPrice = parseFloat(row.querySelector(".inp-price").value) || 0;
         const qty = parseInt(row.querySelector(".inp-qty").value, 10) || 0;
+        const hintEl = row.querySelector(".internal-calc-hint");
 
-        const tireUnitPrice = source === "company"
-          ? Math.round(rawPrice * companyDiscount)
-          : Math.round(rawPrice);
-
-        const unitFinal = rawPrice > 0 ? tireUnitPrice + MOUNTING_FEE : 0;
-        const lineTotal = unitFinal * qty;
+        const { tireNet, finalUnit, unitPartProfit, hasKnownCost } = getRowCalc(row, companyDiscount);
+        const lineTotal = finalUnit * qty;
         tireSubtotal += lineTotal;
+
+        if (rawPrice > 0 && qty > 0) {
+          activeTireQty += qty;
+          if (hasKnownCost) {
+            totalPartProfit += unitPartProfit * qty;
+            knownProfitTireRevenue += tireNet * qty;
+          } else {
+            hasUnfilledCompanyCost = true;
+          }
+        }
+
+        // 更新內部試算提示（僅零件部可見）
+        if (rawPrice <= 0) {
+          hintEl.textContent = "請輸入價格";
+        } else if (source === "company") {
+          const profitText = hasKnownCost ? `｜單條毛利 ${formatMoney(unitPartProfit)}` : "";
+          hintEl.textContent = `內部試算：定價${discountLabel} ${formatMoney(tireNet)} ＋ 拆裝 $600 ＝ ${formatMoney(finalUnit)}/條${profitText}`;
+        } else {
+          hintEl.textContent = `內部試算：進價×1.25 ${formatMoney(tireNet)} ＋ 拆裝 $600 ＝ ${formatMoney(finalUnit)}/條｜單條零件毛利 ${formatMoney(unitPartProfit)}（毛利率 20%）`;
+        }
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td style="font-weight:600;">${spec}</td>
-          <td class="num" style="font-weight:700; color:var(--navy-main);">${formatMoney(unitFinal)}</td>
+          <td class="num" style="font-weight:700; color:var(--navy-main);">${formatMoney(finalUnit)}</td>
           <td class="num">${qty} 條</td>
           <td class="num" style="font-weight:800; color:var(--gold);">${formatMoney(lineTotal)}</td>
         `;
         tbody.appendChild(tr);
       });
 
-      // 2. 若有勾選四輪定位，直接列為一條項目
+      // 四輪定位獨立列為一項
       if (needAlignment) {
         const isFreeAlign = isFourOrMore && totalQty > 0;
         const alignDisplayLabel = isFreeAlign
@@ -799,6 +987,25 @@
 
       const grandTotal = tireSubtotal + alignmentCost;
 
+      // 更新廠內毛利面板
+      const mountingTotal = activeTireQty * MOUNTING_FEE;
+      document.getElementById("partProfitDisplay").textContent = formatMoney(totalPartProfit);
+      if (knownProfitTireRevenue > 0) {
+        const marginPct = ((totalPartProfit / knownProfitTireRevenue) * 100).toFixed(1);
+        document.getElementById("partMarginRateDisplay").textContent = hasUnfilledCompanyCost
+          ? `已計入項目零件毛利率 ${marginPct}%（尚有公司貨未填進價）`
+          : `零件毛利率 ${marginPct}%（外廠進價＋25%）`;
+      } else {
+        document.getElementById("partMarginRateDisplay").textContent = hasUnfilledCompanyCost
+          ? "公司貨若需算毛利，可於「公司進價」選填"
+          : "外廠加25%＝零件毛利率 20%";
+      }
+
+      document.getElementById("mountingTotalDisplay").textContent = formatMoney(mountingTotal);
+      document.getElementById("mountingQtyNote").textContent = `共 ${activeTireQty} 條 × $600 拆裝工資`;
+      document.getElementById("combinedGainDisplay").textContent = formatMoney(totalPartProfit + mountingTotal);
+
+      // 更新表頭與總計
       const carInfo = document.getElementById("carInfo").value.trim();
       const memoInfo = document.getElementById("memoInfo").value.trim();
       const metaParts = [carInfo, memoInfo].filter(Boolean);
@@ -824,18 +1031,13 @@
       lines.push("--------------------");
 
       rows.forEach((row, idx) => {
-        const source = row.dataset.source;
         const spec = row.querySelector(".inp-spec").value.trim() || `輪胎規格 ${idx + 1}`;
         const rawPrice = parseFloat(row.querySelector(".inp-price").value) || 0;
         const qty = parseInt(row.querySelector(".inp-qty").value, 10) || 0;
 
         if (rawPrice <= 0 || qty <= 0) return;
 
-        const tireUnitPrice = source === "company"
-          ? Math.round(rawPrice * companyDiscount)
-          : Math.round(rawPrice);
-        const finalUnit = tireUnitPrice + MOUNTING_FEE;
-
+        const { finalUnit } = getRowCalc(row, companyDiscount);
         lines.push(`• ${spec}：${formatMoney(finalUnit)} × ${qty}條 = ${formatMoney(finalUnit * qty)}`);
       });
 
